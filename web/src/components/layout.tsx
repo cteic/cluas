@@ -1,4 +1,4 @@
-import { Container } from '@ogcio/design-system-react';
+import { Container, Link, PhaseBanner } from '@ogcio/design-system-react';
 import { Footer, FooterSection, Header, HeaderSection, HeaderTitle } from '@ogcio/design-system-react/next';
 import type { ReactNode } from 'react';
 
@@ -9,6 +9,9 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   return (
     <>
+      <a className="cluas-skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <Header>
         <HeaderSection>
           <HeaderTitle>
@@ -20,12 +23,16 @@ export function Layout({ children }: LayoutProps) {
       </Header>
       <div className="cteic-brand-bar" />
       <Container>
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1} className="cluas-main">
+          <PhaseBanner level="Alpha">This is a demo built by Cteic. It is not a government service.</PhaseBanner>
+          {children}
+        </main>
       </Container>
       <Footer>
         <FooterSection>
-          Cluas is built by Cteic. It is not a government service. Student answers are marked and returned, never
-          stored.
+          <p className="cluas-footer">
+            Cluas is made in Dublin by <Link href="https://cteic.ie">Cteic</Link>.
+          </p>
         </FooterSection>
       </Footer>
     </>
