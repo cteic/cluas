@@ -394,3 +394,209 @@ section > .cluas-step-heading {
 .answer-grid td:first-child input {
   min-width: 5rem;
 }
+
+/* Page frame: the footer always sits at the bottom, however short the page */
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.cluas-page {
+  flex: 1 0 auto;
+}
+
+/* Never clamp table text: the design system cuts cells to two lines, which hides answers */
+
+.cluas-main .gi-table-data-cell {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+/* Phones: tables become one card per row, each value labelled */
+
+@media (max-width: 40rem) {
+  .cluas-stack-table table,
+  .cluas-stack-table tbody,
+  .cluas-stack-table tr,
+  .cluas-stack-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cluas-stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  /* The design system fixes row height; a stacked card needs to grow with its content. */
+  .cluas-stack-table .gi-table[data-row-size] tbody tr,
+  .cluas-stack-table .gi-table[data-row-size] tbody td {
+    height: auto;
+    overflow: visible;
+  }
+
+  .cluas-stack-table tr {
+    border: 1px solid var(--cteic-line);
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .cluas-stack-table td {
+    display: grid;
+    grid-template-columns: minmax(6rem, 35%) 1fr;
+    gap: 0.75rem;
+    border: 0;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .cluas-stack-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+  }
+
+  .cluas-stack-table .gi-table-data-cell {
+    padding: 0;
+  }
+
+  .cluas-actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* The student column stays in view while the answer grid scrolls sideways */
+
+.answer-grid th:first-child,
+.answer-grid td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+}
+
+.answer-grid th:first-child {
+  background: var(--gieds-color-primary-50);
+}
+
+/* Motion, in the style of petewatters.ie: a soft fade-up as content arrives,
+   and a spinning mark while a service starts. All of it stops for reduced motion. */
+
+:root {
+  --cluas-ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cluas-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cluas-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+.cluas-reveal {
+  animation: cluas-fade-up 0.6s var(--cluas-ease-out-soft) both;
+}
+
+.cluas-stats > * {
+  animation: cluas-fade-up 0.5s var(--cluas-ease-out-soft) both;
+}
+
+.cluas-stats > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.cluas-stats > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.cluas-loader {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-left: 4px solid var(--cteic-lime);
+  perspective: 800px;
+}
+
+.cluas-loader-mark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--cteic-navy);
+  color: var(--cteic-lime);
+  font-weight: 700;
+  font-size: 1.25rem;
+  box-shadow:
+    0 0 0 2px rgba(154, 205, 50, 0.3),
+    0 0 24px rgba(154, 205, 50, 0.45);
+  animation: cluas-spin 1.3s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.gi-btn {
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cluas-reveal,
+  .cluas-stats > *,
+  .cluas-loader-mark {
+    animation: none;
+  }
+
+  .gi-btn {
+    transition: none;
+  }
+}
+
+/* Status pages: not found and service unavailable */
+
+.cluas-status-page {
+  max-width: 40rem;
+  margin: 2rem 0;
+}
+
+.cluas-status-page p {
+  margin: 0 0 1.25rem;
+}
+
+.cluas-status-heading {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--cteic-navy);
+  margin: 0 0 1rem;
+}
+
+.cluas-status-heading:focus {
+  outline: none;
+}
+
+/* Error summary entries are links to the fields, so they must look like links. */
+.cluas-error-summary a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

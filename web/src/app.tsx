@@ -1,26 +1,23 @@
-import {
-  Alert,
-  Heading,
-  Paragraph,
-  ProgressStepper,
-  Spinner,
-  StepItem,
-} from '@ogcio/design-system-react';
+import { Alert, Heading, Paragraph, ProgressStepper, StepItem } from '@ogcio/design-system-react';
 import { useEffect } from 'react';
 
 import { AnswersStep } from './components/answers-step';
 import { KeyStep } from './components/key-step';
 import { Layout } from './components/layout';
+import { Loader } from './components/loader';
 import { ResultsStep } from './components/results-step';
+import { NotFound, ServiceUnavailable } from './components/status-pages';
 import { useAppDispatch, useAppSelector } from './hooks';
 import { loadKeys, STEPS } from './store';
 
-export function App() {
+function MarkingService() {
   const dispatch = useAppDispatch();
   const step = useAppSelector((state) => state.cluas.step);
   const error = useAppSelector((state) => state.cluas.error);
   const waking = useAppSelector((state) => state.cluas.waking);
-  const announcement = useAppSelector((state) => state.cluas.announcement);
+  const unavailable = useAppSelector(
+    (state) => state.cluas.keysStatus === 'failed' && state.cluas.keys.length === 0
+  );
   // False until the teacher changes step, so the first step does not take focus on page load.
   const navigated = useAppSelector((state) => state.cluas.navigated);
 
@@ -29,12 +26,18 @@ export function App() {
   }, [dispatch]);
 
   useEffect(() => {
-    document.title = `${STEPS[step] ?? 'Mark aural papers'}: Cluas`;
-  }, [step]);
+    if (!unavailable) {
+      document.title = `${STEPS[step] ?? 'Mark aural papers'}: Cluas`;
+    }
+  }, [step, unavailable]);
+
+  if (unavailable) {
+    return <ServiceUnavailable onRetry={() => void dispatch(loadKeys())} />;
+  }
 
   return (
-    <Layout>
-      <div className="cluas-intro">
+    <>
+      <div className="cluas-intro cluas-reveal">
         <Heading as="h1" size="xl">
           Mark aural papers
         </Heading>
@@ -50,16 +53,7 @@ export function App() {
         ))}
       </ProgressStepper>
 
-      <div role="status" aria-live="polite" className="cluas-visually-hidden">
-        {announcement}
-      </div>
-
-      {waking ? (
-        <div className="cluas-waking">
-          <Spinner size="sm" inline />
-          <span>Starting the marking service. This takes a few seconds.</span>
-        </div>
-      ) : null}
+      {waking ? <Loader message="Starting the marking service. This takes a few seconds." /> : null}
 
       {error ? (
         <Alert variant="danger" title="There is a problem">
@@ -70,6 +64,26 @@ export function App() {
       {step === 0 ? <KeyStep focusOnMount={navigated} /> : null}
       {step === 1 ? <AnswersStep focusOnMount={navigated} /> : null}
       {step === 2 ? <ResultsStep focusOnMount={navigated} /> : null}
+    </>
+  );
+}
+
+function Announcer() {
+  const announcement = useAppSelector((state) => state.cluas.announcement);
+  return (
+    <div role="status" aria-live="polite" className="cluas-visually-hidden">
+      {announcement}
+    </div>
+  );
+}
+
+export function App() {
+  // The Worker serves this page for every unknown address, with a 404 status.
+  const home = window.location.pathname === '/';
+  return (
+    <Layout>
+      <Announcer />
+      {home ? <MarkingService /> : <NotFound />}
     </Layout>
   );
 }

@@ -98,11 +98,13 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
   }));
 
   return (
-    <section aria-labelledby="results-heading">
+    <section aria-labelledby="results-heading" className="cluas-reveal">
       <h2 id="results-heading" ref={heading} tabIndex={-1} className="cluas-step-heading">
         Results
       </h2>
-      <Paragraph>{students.length} students marked.</Paragraph>
+      <Paragraph>
+        {students.length} {students.length === 1 ? 'student' : 'students'} marked.
+      </Paragraph>
 
       <dl className="cluas-stats">
         <Stat
@@ -131,7 +133,12 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
             These answers match apart from a fada or one letter. They score zero until you accept
             them.
           </Paragraph>
-          <div className="cluas-scroll" role="region" aria-label="Near misses" tabIndex={0}>
+          <div
+            className="cluas-scroll cluas-stack-table"
+            role="region"
+            aria-label="Near misses"
+            tabIndex={0}
+          >
             <Table>
               <TableHead>
                 <TableRow>
@@ -147,14 +154,14 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
                   const context = `${item.answer} for ${item.student}, ${item.question}`;
                   return (
                     <TableRow key={item.key}>
-                      <TableData>{item.student}</TableData>
-                      <TableData>
+                      <TableData data-label="Student">{item.student}</TableData>
+                      <TableData data-label="Question">
                         <span lang="ga">{item.question}</span>
                       </TableData>
-                      <TableData>
+                      <TableData data-label="Answer">
                         <span lang="ga">{item.answer}</span>
                       </TableData>
-                      <TableData>
+                      <TableData data-label="Why">
                         <Tag
                           type="warning"
                           text={
@@ -162,7 +169,7 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
                           }
                         />
                       </TableData>
-                      <TableData>
+                      <TableData data-label="Decision">
                         <div className="cluas-decision">
                           <Button
                             size="sm"
@@ -230,7 +237,12 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
         <Paragraph>
           Fewer than half the class correct means the question is worth re-teaching.
         </Paragraph>
-        <div className="cluas-scroll" role="region" aria-label="Results by question" tabIndex={0}>
+        <div
+          className="cluas-scroll cluas-stack-table"
+          role="region"
+          aria-label="Results by question"
+          tabIndex={0}
+        >
           <Table>
             <TableHead>
               <TableRow>
@@ -243,14 +255,14 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
             <TableBody>
               {outcomes.map((question) => (
                 <TableRow key={question.label}>
-                  <TableData>
+                  <TableData data-label="Question">
                     <span lang="ga">{question.label}</span>
                   </TableData>
-                  <TableData>
+                  <TableData data-label="Correct">
                     {question.correct} of {students.length}
                   </TableData>
-                  <TableData>{question.nearMisses}</TableData>
-                  <TableData>
+                  <TableData data-label="Near misses">{question.nearMisses}</TableData>
+                  <TableData data-label="Action">
                     {shareCorrect(question.correct) < RETEACH_BELOW ? (
                       <Tag type="error" text="Re-teach" />
                     ) : (

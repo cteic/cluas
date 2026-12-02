@@ -28,14 +28,16 @@ export function Layout({ children }: LayoutProps) {
         </HeaderSection>
       </Header>
       <div className="cteic-brand-bar" />
-      <Container>
-        <main id="main-content" tabIndex={-1} className="cluas-main">
-          <PhaseBanner level="Alpha">
-            This is a demo built by Cteic. It is not a government service.
-          </PhaseBanner>
-          {children}
-        </main>
-      </Container>
+      <div className="cluas-page">
+        <Container>
+          <main id="main-content" tabIndex={-1} className="cluas-main">
+            <PhaseBanner level="Alpha">
+              This is a demo built by Cteic. It is not a government service.
+            </PhaseBanner>
+            {children}
+          </main>
+        </Container>
+      </div>
       <Footer>
         <FooterSection>
           <p className="cluas-footer">

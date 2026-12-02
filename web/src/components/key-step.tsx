@@ -19,6 +19,7 @@ import { useAppDispatch, useAppSelector } from '../hooks';
 import { parseKey } from '../marking/parse-key';
 import { keySelected, saveKey, selectedKey, startEntering } from '../store';
 import { useFocusOnMount } from '../use-focus-on-mount';
+import { Loader } from './loader';
 
 const KEY_EXAMPLE = '1. Cén áit a bhfuil Seán ag obair? | 2 | san ospidéal; ospidéal';
 const MAX_STUDENTS = 60;
@@ -174,12 +175,16 @@ export function KeyStep({ focusOnMount }: KeyStepProps) {
 
   return (
     <div className="cluas-columns">
-      <section aria-labelledby="key-heading" className="cluas-column-main">
+      <section aria-labelledby="key-heading" className="cluas-column-main cluas-reveal">
         <div className="cluas-panel">
           <h2 id="key-heading" ref={heading} tabIndex={-1} className="cluas-step-heading">
             Choose an answer key
           </h2>
           <Paragraph>Pick a saved key, or add a new one below.</Paragraph>
+
+          {keysStatus === 'loading' && keys.length === 0 ? (
+            <Loader message="Loading answer keys" />
+          ) : null}
 
           <FormField>
             <FormFieldLabel htmlFor="key-select" text="Answer key" />

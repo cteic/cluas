@@ -67,7 +67,7 @@ export function AnswersStep({ focusOnMount }: AnswersStepProps) {
   }
 
   return (
-    <section aria-labelledby="answers-heading">
+    <section aria-labelledby="answers-heading" className="cluas-reveal">
       <div className="cluas-panel">
         <h2 id="answers-heading" ref={heading} tabIndex={-1} className="cluas-step-heading">
           Enter each student's answers
