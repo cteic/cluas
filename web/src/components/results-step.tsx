@@ -16,6 +16,7 @@ import { useAppDispatch, useAppSelector } from '../hooks';
 import { toCsv } from '../marking/csv';
 import { applyDecisions, classAverage, nearMisses, questionOutcomes } from '../marking/decisions';
 import { decisionMade, stepChanged } from '../store';
+import { useFocusOnMount } from '../use-focus-on-mount';
 
 const RETEACH_BELOW = 0.5;
 
@@ -28,10 +29,33 @@ function downloadCsv(csv: string) {
   URL.revokeObjectURL(url);
 }
 
-export function ResultsStep() {
+interface StatProps {
+  label: string;
+  value: string;
+  detail?: string;
+}
+
+function Stat({ label, value, detail }: StatProps) {
+  return (
+    <div className="cluas-stat">
+      <dt>{label}</dt>
+      <dd>
+        <span className="cluas-stat-value">{value}</span>
+        {detail ? <span className="cluas-stat-detail">{detail}</span> : null}
+      </dd>
+    </div>
+  );
+}
+
+interface ResultsStepProps {
+  focusOnMount: boolean;
+}
+
+export function ResultsStep({ focusOnMount }: ResultsStepProps) {
   const dispatch = useAppDispatch();
   const marking = useAppSelector((state) => state.cluas.marking);
   const decisions = useAppSelector((state) => state.cluas.decisions);
+  const heading = useFocusOnMount<HTMLHeadingElement>(focusOnMount);
 
   const students = useMemo(() => (marking ? applyDecisions(marking, decisions) : []), [marking, decisions]);
   const pending = useMemo(() => (marking ? nearMisses(marking, decisions) : []), [marking, decisions]);
@@ -40,6 +64,10 @@ export function ResultsStep() {
   if (!marking) {
     return null;
   }
+
+  const shareCorrect = (correct: number) => (students.length === 0 ? 0 : correct / students.length);
+  const toReteach = outcomes.filter((question) => shareCorrect(question.correct) < RETEACH_BELOW).length;
+  const undecided = pending.filter((item) => item.decision === undefined).length;
 
   const questionLabels = students[0]?.results.map((result) => result.label) ?? [];
   const columns: GridColDef[] = [
@@ -62,101 +90,142 @@ export function ResultsStep() {
 
   return (
     <section aria-labelledby="results-heading">
-      <Heading as="h2" id="results-heading">
+      <h2 id="results-heading" ref={heading} tabIndex={-1} className="cluas-step-heading">
         Results
-      </Heading>
-      <Paragraph>
-        {students.length} students marked. Class average: {classAverage(students).toFixed(1)} out of{' '}
-        {marking.totalMarks}.
-      </Paragraph>
+      </h2>
+      <Paragraph>{students.length} students marked.</Paragraph>
+
+      <dl className="cluas-stats">
+        <Stat
+          label="Class average"
+          value={classAverage(students).toFixed(1)}
+          detail={`out of ${marking.totalMarks}`}
+        />
+        <Stat label="Questions to re-teach" value={String(toReteach)} detail={`of ${outcomes.length}`} />
+        <Stat label="Near misses to check" value={String(undecided)} detail={`of ${pending.length}`} />
+      </dl>
 
       {pending.length > 0 ? (
-        <>
-          <Heading as="h3">Check near misses</Heading>
-          <Paragraph>
-            These answers match apart from a fada or one letter. They score zero until you accept them.
-          </Paragraph>
+        <div className="cluas-panel">
+          <Heading as="h3" size="sm">
+            Check near misses
+          </Heading>
+          <Paragraph>These answers match apart from a fada or one letter. They score zero until you accept them.</Paragraph>
+          <div className="cluas-scroll" role="region" aria-label="Near misses" tabIndex={0}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader>Student</TableHeader>
+                  <TableHeader>Question</TableHeader>
+                  <TableHeader>Answer</TableHeader>
+                  <TableHeader>Why</TableHeader>
+                  <TableHeader>Decision</TableHeader>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {pending.map((item) => {
+                  const context = `${item.answer} for ${item.student}, ${item.question}`;
+                  return (
+                    <TableRow key={item.key}>
+                      <TableData>{item.student}</TableData>
+                      <TableData>
+                        <span lang="ga">{item.question}</span>
+                      </TableData>
+                      <TableData>
+                        <span lang="ga">{item.answer}</span>
+                      </TableData>
+                      <TableData>
+                        <Tag type="warning" text={item.verdict === 'NEAR_MISS_FADA' ? 'Fada missing' : 'Spelling slip'} />
+                      </TableData>
+                      <TableData>
+                        <div className="cluas-decision">
+                          <Button
+                            size="sm"
+                            variant={item.decision === 'accept' ? 'primary' : 'secondary'}
+                            aria-pressed={item.decision === 'accept'}
+                            onClick={() =>
+                              dispatch(decisionMade({ key: item.key, decision: 'accept', student: item.student }))
+                            }
+                          >
+                            Accept<span className="cluas-visually-hidden"> {context}</span>
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant={item.decision === 'reject' ? 'primary' : 'secondary'}
+                            aria-pressed={item.decision === 'reject'}
+                            onClick={() =>
+                              dispatch(decisionMade({ key: item.key, decision: 'reject', student: item.student }))
+                            }
+                          >
+                            Reject<span className="cluas-visually-hidden"> {context}</span>
+                          </Button>
+                        </div>
+                      </TableData>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="cluas-panel">
+        <Heading as="h3" size="sm">
+          Marks by student
+        </Heading>
+        <div className="cluas-scroll" data-testid="results-grid">
+          <DataGrid
+            rows={rows}
+            columns={columns}
+            autoHeight
+            disableRowSelectionOnClick
+            hideFooter
+            aria-label="Marks by student"
+          />
+        </div>
+      </div>
+
+      <div className="cluas-panel">
+        <Heading as="h3" size="sm">
+          How the class did on each question
+        </Heading>
+        <Paragraph>Fewer than half the class correct means the question is worth re-teaching.</Paragraph>
+        <div className="cluas-scroll" role="region" aria-label="Results by question" tabIndex={0}>
           <Table>
             <TableHead>
               <TableRow>
-                <TableHeader>Student</TableHeader>
                 <TableHeader>Question</TableHeader>
-                <TableHeader>Answer</TableHeader>
-                <TableHeader>Why</TableHeader>
-                <TableHeader>Decision</TableHeader>
+                <TableHeader>Correct</TableHeader>
+                <TableHeader>Near misses</TableHeader>
+                <TableHeader>Action</TableHeader>
               </TableRow>
             </TableHead>
             <TableBody>
-              {pending.map((item) => (
-                <TableRow key={item.key}>
-                  <TableData>{item.student}</TableData>
-                  <TableData>{item.question}</TableData>
-                  <TableData>{item.answer}</TableData>
+              {outcomes.map((question) => (
+                <TableRow key={question.label}>
                   <TableData>
-                    <Tag type="warning" text={item.verdict === 'NEAR_MISS_FADA' ? 'Fada' : 'Spelling'} />
+                    <span lang="ga">{question.label}</span>
                   </TableData>
                   <TableData>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      <Button
-                        size="sm"
-                        variant={item.decision === 'accept' ? 'primary' : 'secondary'}
-                        aria-pressed={item.decision === 'accept'}
-                        onClick={() => dispatch(decisionMade({ key: item.key, decision: 'accept' }))}
-                      >
-                        Accept
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant={item.decision === 'reject' ? 'primary' : 'secondary'}
-                        aria-pressed={item.decision === 'reject'}
-                        onClick={() => dispatch(decisionMade({ key: item.key, decision: 'reject' }))}
-                      >
-                        Reject
-                      </Button>
-                    </div>
+                    {question.correct} of {students.length}
+                  </TableData>
+                  <TableData>{question.nearMisses}</TableData>
+                  <TableData>
+                    {shareCorrect(question.correct) < RETEACH_BELOW ? (
+                      <Tag type="error" text="Re-teach" />
+                    ) : (
+                      <Tag type="success" text="OK" />
+                    )}
                   </TableData>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
-        </>
-      ) : null}
-
-      <Heading as="h3">Marks by student</Heading>
-      <div style={{ width: '100%' }} data-testid="results-grid">
-        <DataGrid rows={rows} columns={columns} autoHeight disableRowSelectionOnClick hideFooter />
+        </div>
       </div>
 
-      <Heading as="h3">How the class did on each question</Heading>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableHeader>Question</TableHeader>
-            <TableHeader>Correct</TableHeader>
-            <TableHeader>Near misses</TableHeader>
-            <TableHeader>Action</TableHeader>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {outcomes.map((question) => {
-            const share = students.length === 0 ? 0 : question.correct / students.length;
-            return (
-              <TableRow key={question.label}>
-                <TableData>{question.label}</TableData>
-                <TableData>
-                  {question.correct} of {students.length}
-                </TableData>
-                <TableData>{question.nearMisses}</TableData>
-                <TableData>
-                  {share < RETEACH_BELOW ? <Tag type="error" text="Re-teach" /> : <Tag type="success" text="OK" />}
-                </TableData>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-
-      <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem', flexWrap: 'wrap' }}>
+      <div className="cluas-actions">
         <Button variant="secondary" onClick={() => dispatch(stepChanged(1))}>
           Back to answers
         </Button>

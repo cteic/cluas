@@ -1,5 +1,5 @@
-import '@fontsource/open-sans/400.css';
-import '@fontsource/open-sans/700.css';
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/700.css';
 import '@ogcio/design-system-react/styles.css';
 import '@ogcio/theme-govie/theme.css';
 import './cteic-theme.css';
@@ -13,7 +13,7 @@ import { makeStore } from './store';
 
 const muiTheme = createTheme({
   palette: { primary: { main: '#062033' }, secondary: { main: '#9acd32' } },
-  typography: { fontFamily: "'Open Sans', Arial, sans-serif" },
+  typography: { fontFamily: 'Lato, Arial, sans-serif' },
 });
 
 const root = document.getElementById('root');
