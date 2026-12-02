@@ -44,6 +44,19 @@ function withoutApiPrefix(request: Request): Request {
   return new Request(url, request);
 }
 
+/**
+ * Static files come from the assets binding. An unknown address gets the app shell
+ * with a 404 status, and the app renders its "Page not found" page.
+ */
+async function serveAsset(request: Request, env: Env): Promise<Response> {
+  const response = await env.ASSETS.fetch(request);
+  if (response.status !== 404 || request.method !== 'GET') {
+    return response;
+  }
+  const shell = await env.ASSETS.fetch(new Request(new URL('/', request.url)));
+  return new Response(shell.body, { status: 404, headers: shell.headers });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
@@ -57,6 +70,6 @@ export default {
     if (pathname.startsWith('/api/')) {
       return new Response('Not found', { status: 404 });
     }
-    return env.ASSETS.fetch(request);
+    return serveAsset(request, env);
   },
 } satisfies ExportedHandler<Env>;

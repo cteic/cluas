@@ -8,7 +8,13 @@ export default defineConfig({
   timeout: deployedUrl ? 120_000 : 30_000,
   // A sleeping container takes several seconds to start, so allow for it on a deployed copy.
   expect: { timeout: deployedUrl ? 30_000 : 5_000 },
-  use: { baseURL: deployedUrl ?? 'http://localhost:5181', screenshot: 'only-on-failure' },
+  use: {
+    baseURL: deployedUrl ?? 'http://localhost:5181',
+    screenshot: 'only-on-failure',
+    // Axe checks run straight after a step changes. Reduced motion keeps fading text from
+    // reading as low contrast. A separate test checks the motion itself.
+    reducedMotion: 'reduce',
+  },
   projects: [
     {
       name: 'chrome',

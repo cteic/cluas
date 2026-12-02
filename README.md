@@ -110,6 +110,14 @@ Audited against WCAG 2.2 AA on 2 December 2026. Automated checks run in every Pl
 
 Answer boxes turn off spell check, so the browser never "corrects" what a student wrote.
 
+### Layout, motion and status pages
+
+- **Phones:** result tables turn into one labelled card per row below 40rem, and no table text is ever cut short. The student column stays in view while the answer grid scrolls sideways.
+- **Footer:** the page frame is a full-height column, so the footer sits at the bottom of short pages.
+- **Motion:** content fades up 12 pixels as it arrives, results figures arrive one after another, and a spinning Cteic mark shows while a service starts. Everything stops under `prefers-reduced-motion`. Tests run with reduced motion, and one test checks the motion is there without it.
+- **Page not found:** any unknown address returns a 404 status with the design system's "Page not found" page.
+- **Service unavailable:** if the services still do not answer after about 20 seconds of retries, the design system's "Service unavailable" page appears, with a Try again button.
+
 ## Spec checklist
 
 Where each skill in a typical government React role shows up in this repo.
