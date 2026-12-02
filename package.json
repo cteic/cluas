@@ -1,0 +1,12 @@
+{
+  "name": "cluas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "commitlint": "commitlint"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@cteic/commitlint-config": "1.0.1"
+  }
+}

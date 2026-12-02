@@ -12,7 +12,6 @@ export function useFocusOnMount<T extends HTMLElement>(active: boolean) {
     if (active) {
       ref.current?.focus();
     }
-    // Only on mount: each step mounts afresh when the teacher moves to it.
-  }, []);
+  }, [active]);
   return ref;
 }

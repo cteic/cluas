@@ -22,7 +22,9 @@ export function parseKey(text: string): ParsedKey {
         return;
       }
       const lineNumber = index + 1;
-      const [label = '', marksText = '', answersText = ''] = line.split('|').map((part) => part.trim());
+      const [label = '', marksText = '', answersText = ''] = line
+        .split('|')
+        .map((part) => part.trim());
       const marks = Number(marksText);
       const acceptedAnswers = answersText
         .split(';')

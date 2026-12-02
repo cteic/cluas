@@ -1,4 +1,10 @@
-export const VERDICTS = ['CORRECT', 'NEAR_MISS_FADA', 'NEAR_MISS_SPELLING', 'INCORRECT', 'BLANK'] as const;
+export const VERDICTS = [
+  'CORRECT',
+  'NEAR_MISS_FADA',
+  'NEAR_MISS_SPELLING',
+  'INCORRECT',
+  'BLANK',
+] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
 export interface Question {

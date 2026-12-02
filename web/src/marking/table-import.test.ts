@@ -1,7 +1,11 @@
 import { parseTable, pasteIntoRows, withoutHeaderRow } from './table-import';
 
-const emptyRows = (count: number, questions: number) =>
-  Array.from({ length: count }, (_, i) => ({ label: `S${i + 1}`, answers: Array.from({ length: questions }, () => '') }));
+function emptyRows(count: number, questions: number) {
+  return Array.from({ length: count }, (_, i) => ({
+    label: `S${i + 1}`,
+    answers: Array.from({ length: questions }, () => ''),
+  }));
+}
 
 describe('parseTable', () => {
   it('splits a spreadsheet paste on tabs and line breaks', () => {
@@ -12,7 +16,9 @@ describe('parseTable', () => {
   });
 
   it('reads CSV with quoted commas, quotes and line breaks', () => {
-    expect(parseTable('Student,Q1\nS1,"ar an mbus, go luath"\nS2,"a ""quote"""\nS3,"two\nlines"')).toEqual([
+    expect(
+      parseTable('Student,Q1\nS1,"ar an mbus, go luath"\nS2,"a ""quote"""\nS3,"two\nlines"')
+    ).toEqual([
       ['Student', 'Q1'],
       ['S1', 'ar an mbus, go luath'],
       ['S2', 'a "quote"'],
@@ -27,7 +33,12 @@ describe('parseTable', () => {
 
 describe('withoutHeaderRow', () => {
   it('drops a header row that names the student column', () => {
-    expect(withoutHeaderRow([['Student', 'Q1'], ['S1', 'a']])).toEqual([['S1', 'a']]);
+    expect(
+      withoutHeaderRow([
+        ['Student', 'Q1'],
+        ['S1', 'a'],
+      ])
+    ).toEqual([['S1', 'a']]);
   });
 
   it('keeps the first row when it is a student', () => {
@@ -37,7 +48,10 @@ describe('withoutHeaderRow', () => {
 
 describe('pasteIntoRows', () => {
   it('fills answers from the cell where the paste started', () => {
-    const result = pasteIntoRows(emptyRows(2, 3), 3, { row: 0, column: 2 }, [['Satharn', 'rothar'], ['Domhnach']]);
+    const result = pasteIntoRows(emptyRows(2, 3), 3, { row: 0, column: 2 }, [
+      ['Satharn', 'rothar'],
+      ['Domhnach'],
+    ]);
     expect(result[0]?.answers).toEqual(['', 'Satharn', 'rothar']);
     expect(result[1]?.answers).toEqual(['', 'Domhnach', '']);
   });

@@ -13,7 +13,8 @@ import {
   SelectItem,
   TextArea,
 } from '@ogcio/design-system-react';
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
+
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { parseKey } from '../marking/parse-key';
 import { keySelected, saveKey, selectedKey, startEntering } from '../store';
@@ -35,7 +36,7 @@ function NewKeyForm() {
   const summary = useRef<HTMLDivElement>(null);
   const hasErrors = errors.title !== undefined || errors.questions.length > 0;
 
-  function handleSave(event: FormEvent<HTMLFormElement>) {
+  function handleSave(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = parseKey(text);
     const next: FieldErrors = {
@@ -54,7 +55,12 @@ function NewKeyForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSave} aria-labelledby="new-key-heading" className="cluas-panel">
+    <form
+      noValidate
+      onSubmit={handleSave}
+      aria-labelledby="new-key-heading"
+      className="cluas-panel"
+    >
       <Heading as="h2" size="md" id="new-key-heading">
         Add a new answer key
       </Heading>
@@ -86,7 +92,9 @@ function NewKeyForm() {
           id="key-title"
           value={title}
           aria-invalid={errors.title ? true : undefined}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => setTitle(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            setTitle(event.target.value);
+          }}
         />
       </FormField>
       <FormField>
@@ -103,7 +111,9 @@ function NewKeyForm() {
           spellCheck={false}
           value={text}
           aria-invalid={errors.questions.length > 0 ? true : undefined}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+            setText(event.target.value);
+          }}
         />
       </FormField>
       <Button type="submit" variant="secondary">
@@ -132,8 +142,8 @@ function HowItWorks() {
         <dd>Scores zero.</dd>
       </dl>
       <InsetText>
-        Answers are marked and sent back. Cluas does not store them. Use initials or numbers for students, never full
-        names.
+        Answers are marked and sent back. Cluas does not store them. Use initials or numbers for
+        students, never full names.
       </InsetText>
     </aside>
   );
@@ -173,11 +183,15 @@ export function KeyStep({ focusOnMount }: KeyStepProps) {
 
           <FormField>
             <FormFieldLabel htmlFor="key-select" text="Answer key" />
+            {/* The native select suits screen readers better than SelectNext's custom widget. */}
+            {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
             <Select
               id="key-select"
               value={key ? String(key.id) : ''}
               disabled={keysStatus === 'loading' && keys.length === 0}
-              onChange={(event: ChangeEvent<HTMLSelectElement>) => dispatch(keySelected(Number(event.target.value)))}
+              onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                dispatch(keySelected(Number(event.target.value)))
+              }
             >
               {keys.length === 0 ? <SelectItem value="">Loading answer keys</SelectItem> : null}
               {keys.map((item) => (
@@ -217,7 +231,9 @@ export function KeyStep({ focusOnMount }: KeyStepProps) {
               className="cluas-input-short"
               value={students}
               aria-invalid={studentsError ? true : undefined}
-              onChange={(event: ChangeEvent<HTMLInputElement>) => setStudents(event.target.value)}
+              onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                setStudents(event.target.value);
+              }}
             />
           </FormField>
           <Button disabled={!key} onClick={handleStart}>

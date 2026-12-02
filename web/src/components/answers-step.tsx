@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@ogcio/design-system-react';
 import type { ChangeEvent, ClipboardEvent } from 'react';
+
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { parseTable, withoutHeaderRow } from '../marking/table-import';
 import {
@@ -72,15 +73,22 @@ export function AnswersStep({ focusOnMount }: AnswersStepProps) {
           Enter each student's answers
         </h2>
         <Paragraph>
-          Type what each student wrote, or paste rows from a spreadsheet. Use Tab to move between boxes. Empty rows are
-          skipped.
+          Type what each student wrote, or paste rows from a spreadsheet. Use Tab to move between
+          boxes. Empty rows are skipped.
         </Paragraph>
 
         <div className="cluas-import">
           <FormField>
-            <FormFieldLabel htmlFor="answers-file" text="Import answers from a CSV file (optional)" />
+            <FormFieldLabel
+              htmlFor="answers-file"
+              text="Import answers from a CSV file (optional)"
+            />
             <FormFieldHint text="One row per student: initials first, then one column per question. A Microsoft Forms or Google Forms export works. The file stays on your computer." />
-            <InputFile id="answers-file" accept=".csv,text/csv" onChange={(event) => void handleFile(event.target)} />
+            <InputFile
+              id="answers-file"
+              accept=".csv,text/csv"
+              onChange={(event) => void handleFile(event.target)}
+            />
           </FormField>
         </div>
       </div>
@@ -108,7 +116,9 @@ export function AnswersStep({ focusOnMount }: AnswersStepProps) {
                     aria-label={`Student ${rowIndex + 1} label`}
                     autoComplete="off"
                     value={row.label}
-                    onPaste={(event: ClipboardEvent<HTMLInputElement>) => handlePaste(event, rowIndex, 0)}
+                    onPaste={(event: ClipboardEvent<HTMLInputElement>) => {
+                      handlePaste(event, rowIndex, 0);
+                    }}
                     onChange={(event: ChangeEvent<HTMLInputElement>) =>
                       dispatch(labelChanged({ row: rowIndex, value: event.target.value }))
                     }
@@ -122,11 +132,17 @@ export function AnswersStep({ focusOnMount }: AnswersStepProps) {
                       autoComplete="off"
                       spellCheck={false}
                       value={row.answers[questionIndex] ?? ''}
-                      onPaste={(event: ClipboardEvent<HTMLInputElement>) =>
-                        handlePaste(event, rowIndex, questionIndex + 1)
-                      }
+                      onPaste={(event: ClipboardEvent<HTMLInputElement>) => {
+                        handlePaste(event, rowIndex, questionIndex + 1);
+                      }}
                       onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                        dispatch(answerChanged({ row: rowIndex, question: questionIndex, value: event.target.value }))
+                        dispatch(
+                          answerChanged({
+                            row: rowIndex,
+                            question: questionIndex,
+                            value: event.target.value,
+                          })
+                        )
                       }
                     />
                   </TableData>

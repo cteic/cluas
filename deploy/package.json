@@ -6,11 +6,19 @@
     "build": "cd .. && ./mvnw -B -q -DskipTests package && npm --prefix web run build",
     "dev": "wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",
-    "typescript": "^7.0.2",
+    "@cteic/eslint-config": "1.0.1",
+    "@cteic/prettier-config": "1.0.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-check-file": "3.3.2",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
     "wrangler": "^4.170.0"
   },
   "dependencies": {

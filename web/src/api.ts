@@ -1,4 +1,10 @@
-import { isAnswerKey, isMarkingResponse, type AnswerKey, type MarkingResponse, type Question } from './marking/types';
+import {
+  isAnswerKey,
+  isMarkingResponse,
+  type AnswerKey,
+  type MarkingResponse,
+  type Question,
+} from './marking/types';
 
 export interface StudentAnswers {
   label: string;
@@ -22,7 +28,7 @@ export interface RetryOptions {
 export async function fetchWithRetry(
   input: string,
   init: RequestInit = {},
-  { onRetry, delayMs = RETRY_DELAY_MS }: RetryOptions = {},
+  { onRetry, delayMs = RETRY_DELAY_MS }: RetryOptions = {}
 ): Promise<Response> {
   for (let attempt = 1; ; attempt += 1) {
     const last = attempt === MAX_ATTEMPTS;
@@ -50,19 +56,30 @@ async function readJson(response: Response, failure: string): Promise<unknown> {
 }
 
 export async function fetchKeys(options?: RetryOptions): Promise<AnswerKey[]> {
-  const body = await readJson(await fetchWithRetry('/api/keys', {}, options), 'Could not load answer keys');
+  const body = await readJson(
+    await fetchWithRetry('/api/keys', {}, options),
+    'Could not load answer keys'
+  );
   if (!Array.isArray(body) || !body.every(isAnswerKey)) {
     throw new Error('The keys service sent an unexpected response');
   }
   return body;
 }
 
-export async function createKey(title: string, questions: Question[], options?: RetryOptions): Promise<AnswerKey> {
-  const response = await fetchWithRetry('/api/keys', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, questions }),
-  }, options);
+export async function createKey(
+  title: string,
+  questions: Question[],
+  options?: RetryOptions
+): Promise<AnswerKey> {
+  const response = await fetchWithRetry(
+    '/api/keys',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, questions }),
+    },
+    options
+  );
   const body = await readJson(response, 'Could not save the answer key');
   if (!isAnswerKey(body)) {
     throw new Error('The keys service sent an unexpected response');
@@ -73,14 +90,21 @@ export async function createKey(title: string, questions: Question[], options?: 
 export async function markAnswers(
   keyId: number,
   students: StudentAnswers[],
-  options?: RetryOptions,
+  options?: RetryOptions
 ): Promise<MarkingResponse> {
-  const response = await fetchWithRetry('/api/markings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ keyId, students }),
-  }, options);
-  const body = await readJson(response, 'Marking failed. Check the services are running and try again.');
+  const response = await fetchWithRetry(
+    '/api/markings',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keyId, students }),
+    },
+    options
+  );
+  const body = await readJson(
+    response,
+    'Marking failed. Check the services are running and try again.'
+  );
   if (!isMarkingResponse(body)) {
     throw new Error('The marking service sent an unexpected response');
   }

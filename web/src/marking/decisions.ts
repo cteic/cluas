@@ -40,12 +40,14 @@ export function nearMisses(response: MarkingResponse, decisions: Decisions): Pen
           decision: decisions[key],
         },
       ];
-    }),
+    })
   );
 }
 
 function awarded(result: QuestionResult, decision: Decision | undefined): number {
-  return isNearMiss(result.verdict) && decision === 'accept' ? result.marksAvailable : result.marksAwarded;
+  return isNearMiss(result.verdict) && decision === 'accept'
+    ? result.marksAvailable
+    : result.marksAwarded;
 }
 
 /** Scores after the teacher's decisions. The server's marks never change; decisions are applied on top. */
@@ -55,7 +57,11 @@ export function applyDecisions(response: MarkingResponse, decisions: Decisions):
       ...result,
       marksAwarded: awarded(result, decisions[decisionKey(studentIndex, questionIndex)]),
     }));
-    return { ...student, results, score: results.reduce((sum, result) => sum + result.marksAwarded, 0) };
+    return {
+      ...student,
+      results,
+      score: results.reduce((sum, result) => sum + result.marksAwarded, 0),
+    };
   });
 }
 
@@ -73,7 +79,10 @@ export interface QuestionOutcome {
 }
 
 /** Per-question class results after the teacher's decisions, so an accepted near miss counts as correct. */
-export function questionOutcomes(students: StudentResult[], decisions: Decisions): QuestionOutcome[] {
+export function questionOutcomes(
+  students: StudentResult[],
+  decisions: Decisions
+): QuestionOutcome[] {
   const labels = students[0]?.results.map((result) => result.label) ?? [];
   return labels.map((label, questionIndex) => {
     const results = students.map((student, studentIndex) => ({
@@ -82,10 +91,12 @@ export function questionOutcomes(students: StudentResult[], decisions: Decisions
     }));
     return {
       label,
-      correct: results.filter(({ result }) => result !== undefined && result.marksAwarded === result.marksAvailable)
-        .length,
-      nearMisses: results.filter(({ result, decided }) => result !== undefined && isNearMiss(result.verdict) && !decided)
-        .length,
+      correct: results.filter(
+        ({ result }) => result !== undefined && result.marksAwarded === result.marksAvailable
+      ).length,
+      nearMisses: results.filter(
+        ({ result, decided }) => result !== undefined && isNearMiss(result.verdict) && !decided
+      ).length,
     };
   });
 }

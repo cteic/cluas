@@ -1,5 +1,13 @@
-import { answerChanged, cluasReducer, initialState, keySelected, loadKeys, rowAdded, startEntering } from './store';
 import type { AnswerKey } from './marking/types';
+import {
+  answerChanged,
+  cluasReducer,
+  initialState,
+  keySelected,
+  loadKeys,
+  rowAdded,
+  startEntering,
+} from './store';
 
 const key: AnswerKey = {
   id: 7,
