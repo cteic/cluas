@@ -593,3 +593,10 @@ section > .cluas-step-heading {
 .cluas-status-heading:focus {
   outline: none;
 }
+
+/* Error summary entries are links to the fields, so they must look like links. */
+.cluas-error-summary a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
