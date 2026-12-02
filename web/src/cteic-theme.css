@@ -1,0 +1,77 @@
+/*
+ * Cteic theme for the Government of Ireland Design System.
+ * The design system reads every colour and font from these variables,
+ * so the brand changes here and nowhere else.
+ * Navy carries text and buttons (high contrast). Lime is decoration only:
+ * white text on lime fails WCAG contrast.
+ */
+:root {
+  --cteic-navy: #062033;
+  --cteic-lime: #9acd32;
+  --cteic-grey: #6a737b;
+  --cteic-light: #f4f7f9;
+
+  --gieds-color-primary-50: #eef3f7;
+  --gieds-color-primary-100: #d5e1ea;
+  --gieds-color-primary-200: #abc3d5;
+  --gieds-color-primary-300: #7d9fb9;
+  --gieds-color-primary-400: #4f7a99;
+  --gieds-color-primary-500: #2b5878;
+  --gieds-color-primary-600: #1a4260;
+  --gieds-color-primary-700: #0f3049;
+  --gieds-color-primary-800: #062033;
+  --gieds-color-primary-900: #041725;
+  --gieds-color-primary-950: #020c14;
+
+  --gieds-color-secondary-50: #f5faeb;
+  --gieds-color-secondary-100: #e8f4d0;
+  --gieds-color-secondary-200: #d2e9a3;
+  --gieds-color-secondary-300: #bcde75;
+  --gieds-color-secondary-400: #a9d550;
+  --gieds-color-secondary-500: #9acd32;
+  --gieds-color-secondary-600: #7ba428;
+  --gieds-color-secondary-700: #5c7b1e;
+  --gieds-color-secondary-800: #3e5214;
+  --gieds-color-secondary-900: #1f290a;
+  --gieds-color-secondary-950: #0f1505;
+
+  --gieds-font-family-primary: 'Open Sans', Arial, sans-serif;
+  --gieds-font-family-secondary: 'Open Sans', Arial, sans-serif;
+}
+
+body {
+  background: var(--cteic-light);
+}
+
+.cteic-brand-bar {
+  height: 4px;
+  background: var(--cteic-lime);
+}
+
+.cteic-wordmark {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.cteic-wordmark span {
+  color: var(--cteic-lime);
+}
+
+.answer-grid {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.answer-grid th,
+.answer-grid td {
+  border: 1px solid var(--gieds-color-primary-100);
+  padding: 0.25rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.answer-grid input {
+  width: 100%;
+  min-width: 7rem;
+}
