@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cluas",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "containers": [
+    {
+      "class_name": "KeysContainer",
+      "image": "../keys-service/Dockerfile",
+      "image_build_context": "../keys-service",
+      "instance_type": "standard-1",
+      "max_instances": 1
+    },
+    {
+      "class_name": "MarkingContainer",
+      "image": "../marking-service/Dockerfile",
+      "image_build_context": "../marking-service",
+      "instance_type": "standard-1",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "KEYS", "class_name": "KeysContainer" },
+      { "name": "MARKING", "class_name": "MarkingContainer" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["KeysContainer", "MarkingContainer"] }
+  ]
+}

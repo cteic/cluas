@@ -34,6 +34,21 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: deploy/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
   e2e:
     runs-on: ubuntu-latest
     needs: [java, web]

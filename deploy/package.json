@@ -1,0 +1,19 @@
+{
+  "name": "cluas-deploy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cd .. && ./mvnw -B -q -DskipTests package && npm --prefix web run build",
+    "dev": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.3.7"
+  }
+}
