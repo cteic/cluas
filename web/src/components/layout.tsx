@@ -1,5 +1,11 @@
 import { Container, Link, PhaseBanner } from '@ogcio/design-system-react';
-import { Footer, FooterSection, Header, HeaderSection, HeaderTitle } from '@ogcio/design-system-react/next';
+import {
+  Footer,
+  FooterSection,
+  Header,
+  HeaderSection,
+  HeaderTitle,
+} from '@ogcio/design-system-react/next';
 import type { ReactNode } from 'react';
 
 interface LayoutProps {
@@ -24,7 +30,9 @@ export function Layout({ children }: LayoutProps) {
       <div className="cteic-brand-bar" />
       <Container>
         <main id="main-content" tabIndex={-1} className="cluas-main">
-          <PhaseBanner level="Alpha">This is a demo built by Cteic. It is not a government service.</PhaseBanner>
+          <PhaseBanner level="Alpha">
+            This is a demo built by Cteic. It is not a government service.
+          </PhaseBanner>
           {children}
         </main>
       </Container>

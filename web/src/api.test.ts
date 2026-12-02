@@ -37,9 +37,13 @@ describe('fetchWithRetry', () => {
   });
 
   it('retries a network failure and gives up after ten attempts', async () => {
-    const fetchMock = jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockRejectedValue(new TypeError('Failed to fetch'));
 
-    await expect(fetchWithRetry('/api/keys', {}, { delayMs: 0 })).rejects.toThrow('Failed to fetch');
+    await expect(fetchWithRetry('/api/keys', {}, { delayMs: 0 })).rejects.toThrow(
+      'Failed to fetch'
+    );
     expect(fetchMock).toHaveBeenCalledTimes(10);
   });
 });

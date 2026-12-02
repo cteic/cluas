@@ -1,3 +1,4 @@
+import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import {
   Button,
   Heading,
@@ -10,8 +11,8 @@ import {
   TableRow,
   Tag,
 } from '@ogcio/design-system-react';
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { useMemo } from 'react';
+
 import { useAppDispatch, useAppSelector } from '../hooks';
 import { toCsv } from '../marking/csv';
 import { applyDecisions, classAverage, nearMisses, questionOutcomes } from '../marking/decisions';
@@ -57,8 +58,14 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
   const decisions = useAppSelector((state) => state.cluas.decisions);
   const heading = useFocusOnMount<HTMLHeadingElement>(focusOnMount);
 
-  const students = useMemo(() => (marking ? applyDecisions(marking, decisions) : []), [marking, decisions]);
-  const pending = useMemo(() => (marking ? nearMisses(marking, decisions) : []), [marking, decisions]);
+  const students = useMemo(
+    () => (marking ? applyDecisions(marking, decisions) : []),
+    [marking, decisions]
+  );
+  const pending = useMemo(
+    () => (marking ? nearMisses(marking, decisions) : []),
+    [marking, decisions]
+  );
   const outcomes = useMemo(() => questionOutcomes(students, decisions), [students, decisions]);
 
   if (!marking) {
@@ -66,7 +73,9 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
   }
 
   const shareCorrect = (correct: number) => (students.length === 0 ? 0 : correct / students.length);
-  const toReteach = outcomes.filter((question) => shareCorrect(question.correct) < RETEACH_BELOW).length;
+  const toReteach = outcomes.filter(
+    (question) => shareCorrect(question.correct) < RETEACH_BELOW
+  ).length;
   const undecided = pending.filter((item) => item.decision === undefined).length;
 
   const questionLabels = students[0]?.results.map((result) => result.label) ?? [];
@@ -101,8 +110,16 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
           value={classAverage(students).toFixed(1)}
           detail={`out of ${marking.totalMarks}`}
         />
-        <Stat label="Questions to re-teach" value={String(toReteach)} detail={`of ${outcomes.length}`} />
-        <Stat label="Near misses to check" value={String(undecided)} detail={`of ${pending.length}`} />
+        <Stat
+          label="Questions to re-teach"
+          value={String(toReteach)}
+          detail={`of ${outcomes.length}`}
+        />
+        <Stat
+          label="Near misses to check"
+          value={String(undecided)}
+          detail={`of ${pending.length}`}
+        />
       </dl>
 
       {pending.length > 0 ? (
@@ -110,7 +127,10 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
           <Heading as="h3" size="sm">
             Check near misses
           </Heading>
-          <Paragraph>These answers match apart from a fada or one letter. They score zero until you accept them.</Paragraph>
+          <Paragraph>
+            These answers match apart from a fada or one letter. They score zero until you accept
+            them.
+          </Paragraph>
           <div className="cluas-scroll" role="region" aria-label="Near misses" tabIndex={0}>
             <Table>
               <TableHead>
@@ -135,16 +155,27 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
                         <span lang="ga">{item.answer}</span>
                       </TableData>
                       <TableData>
-                        <Tag type="warning" text={item.verdict === 'NEAR_MISS_FADA' ? 'Fada missing' : 'Spelling slip'} />
+                        <Tag
+                          type="warning"
+                          text={
+                            item.verdict === 'NEAR_MISS_FADA' ? 'Fada missing' : 'Spelling slip'
+                          }
+                        />
                       </TableData>
                       <TableData>
                         <div className="cluas-decision">
                           <Button
                             size="sm"
                             variant={item.decision === 'accept' ? 'primary' : 'secondary'}
-                            aria-pressed={item.decision === 'accept'}
+                            ariaPressed={item.decision === 'accept'}
                             onClick={() =>
-                              dispatch(decisionMade({ key: item.key, decision: 'accept', student: item.student }))
+                              dispatch(
+                                decisionMade({
+                                  key: item.key,
+                                  decision: 'accept',
+                                  student: item.student,
+                                })
+                              )
                             }
                           >
                             Accept<span className="cluas-visually-hidden"> {context}</span>
@@ -152,9 +183,15 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
                           <Button
                             size="sm"
                             variant={item.decision === 'reject' ? 'primary' : 'secondary'}
-                            aria-pressed={item.decision === 'reject'}
+                            ariaPressed={item.decision === 'reject'}
                             onClick={() =>
-                              dispatch(decisionMade({ key: item.key, decision: 'reject', student: item.student }))
+                              dispatch(
+                                decisionMade({
+                                  key: item.key,
+                                  decision: 'reject',
+                                  student: item.student,
+                                })
+                              )
                             }
                           >
                             Reject<span className="cluas-visually-hidden"> {context}</span>
@@ -190,7 +227,9 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
         <Heading as="h3" size="sm">
           How the class did on each question
         </Heading>
-        <Paragraph>Fewer than half the class correct means the question is worth re-teaching.</Paragraph>
+        <Paragraph>
+          Fewer than half the class correct means the question is worth re-teaching.
+        </Paragraph>
         <div className="cluas-scroll" role="region" aria-label="Results by question" tabIndex={0}>
           <Table>
             <TableHead>
@@ -229,7 +268,13 @@ export function ResultsStep({ focusOnMount }: ResultsStepProps) {
         <Button variant="secondary" onClick={() => dispatch(stepChanged(1))}>
           Back to answers
         </Button>
-        <Button onClick={() => downloadCsv(toCsv(students, marking.totalMarks))}>Download CSV</Button>
+        <Button
+          onClick={() => {
+            downloadCsv(toCsv(students, marking.totalMarks));
+          }}
+        >
+          Download CSV
+        </Button>
       </div>
     </section>
   );

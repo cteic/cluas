@@ -1,5 +1,13 @@
-import { Alert, Heading, Paragraph, ProgressStepper, Spinner, StepItem } from '@ogcio/design-system-react';
-import { useEffect, useRef } from 'react';
+import {
+  Alert,
+  Heading,
+  Paragraph,
+  ProgressStepper,
+  Spinner,
+  StepItem,
+} from '@ogcio/design-system-react';
+import { useEffect } from 'react';
+
 import { AnswersStep } from './components/answers-step';
 import { KeyStep } from './components/key-step';
 import { Layout } from './components/layout';
@@ -13,12 +21,11 @@ export function App() {
   const error = useAppSelector((state) => state.cluas.error);
   const waking = useAppSelector((state) => state.cluas.waking);
   const announcement = useAppSelector((state) => state.cluas.announcement);
-  // False only for the first render, so the first step does not take focus on page load.
-  const loaded = useRef(false);
+  // False until the teacher changes step, so the first step does not take focus on page load.
+  const navigated = useAppSelector((state) => state.cluas.navigated);
 
   useEffect(() => {
     void dispatch(loadKeys());
-    loaded.current = true;
   }, [dispatch]);
 
   useEffect(() => {
@@ -32,8 +39,8 @@ export function App() {
           Mark aural papers
         </Heading>
         <Paragraph size="lg">
-          Enter your students' Cluastuiscint answers. Cluas marks them, flags fada and spelling slips for you to
-          decide, and shows which questions to re-teach.
+          Enter your students' Cluastuiscint answers. Cluas marks them, flags fada and spelling
+          slips for you to decide, and shows which questions to re-teach.
         </Paragraph>
       </div>
 
@@ -60,9 +67,9 @@ export function App() {
         </Alert>
       ) : null}
 
-      {step === 0 ? <KeyStep focusOnMount={loaded.current} /> : null}
-      {step === 1 ? <AnswersStep focusOnMount={loaded.current} /> : null}
-      {step === 2 ? <ResultsStep focusOnMount={loaded.current} /> : null}
+      {step === 0 ? <KeyStep focusOnMount={navigated} /> : null}
+      {step === 1 ? <AnswersStep focusOnMount={navigated} /> : null}
+      {step === 2 ? <ResultsStep focusOnMount={navigated} /> : null}
     </Layout>
   );
 }

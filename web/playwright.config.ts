@@ -8,27 +8,32 @@ export default defineConfig({
   timeout: deployedUrl ? 120_000 : 30_000,
   use: { baseURL: deployedUrl ?? 'http://localhost:5181', screenshot: 'only-on-failure' },
   projects: [
-    { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL ?? 'chrome' } },
-  ],
-  webServer: deployedUrl ? [] : [
     {
-      command: 'cd .. && ./mvnw -q -pl keys-service spring-boot:run',
-      port: 8093,
-      timeout: 120_000,
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      command: 'cd .. && ./mvnw -q -pl marking-service spring-boot:run',
-      port: 8094,
-      timeout: 120_000,
-      reuseExistingServer: !process.env.CI,
-    },
-    {
-      // CI serves the production bundle, so a production-only break fails the suite.
-      command: process.env.CI ? 'npx webpack serve --mode production' : 'npm run dev',
-      port: 5181,
-      timeout: 60_000,
-      reuseExistingServer: !process.env.CI,
+      name: 'chrome',
+      use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHANNEL ?? 'chrome' },
     },
   ],
+  webServer: deployedUrl
+    ? []
+    : [
+        {
+          command: 'cd .. && ./mvnw -q -pl keys-service spring-boot:run',
+          port: 8093,
+          timeout: 120_000,
+          reuseExistingServer: !process.env.CI,
+        },
+        {
+          command: 'cd .. && ./mvnw -q -pl marking-service spring-boot:run',
+          port: 8094,
+          timeout: 120_000,
+          reuseExistingServer: !process.env.CI,
+        },
+        {
+          // CI serves the production bundle, so a production-only break fails the suite.
+          command: process.env.CI ? 'npx webpack serve --mode production' : 'npm run dev',
+          port: 5181,
+          timeout: 60_000,
+          reuseExistingServer: !process.env.CI,
+        },
+      ],
 });

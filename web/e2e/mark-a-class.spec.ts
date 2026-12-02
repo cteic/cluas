@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const keySelect = (page: Page) => page.getByRole('combobox', { name: 'Answer key', exact: true });
+function keySelect(page: Page) {
+  return page.getByRole('combobox', { name: 'Answer key', exact: true });
+}
 
 // WCAG 2.2 AA plus axe best practice, not just axe's defaults.
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -46,7 +48,9 @@ test('a teacher marks a class and accepts a fada near miss', async ({ page }) =>
   await expect(q2).toContainText('0 of 2');
   await expect(q2).toContainText('Re-teach');
 
-  await page.getByRole('button', { name: /^Accept De Sathairn for S1/ }).click();
+  const accept = page.getByRole('button', { name: /^Accept De Sathairn for S1/ });
+  await accept.click();
+  await expect(accept).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('status')).toHaveText('Accepted. S1 now has 10 out of 10.');
   await expect(grid.getByRole('row', { name: /S1/ })).toContainText('10');
   await expect(q2).toContainText('1 of 2');
@@ -66,12 +70,18 @@ test('a teacher adds a new answer key and sees mistakes reported by line', async
   await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Week 3 test');
   await page.getByRole('textbox', { name: 'Questions', exact: true }).fill('Q1 | two | madra');
   await page.getByRole('button', { name: 'Save answer key' }).click();
-  await expect(page.getByRole('link', { name: 'Line 1: marks must be a whole number of 1 or more' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Line 1: marks must be a whole number of 1 or more' })
+  ).toBeVisible();
   await expect(page.locator('.cluas-error-summary')).toBeFocused();
 
-  await page.getByRole('textbox', { name: 'Questions', exact: true }).fill('Q1 | 2 | madra; an madra\nQ2 | 3 | cat');
+  await page
+    .getByRole('textbox', { name: 'Questions', exact: true })
+    .fill('Q1 | 2 | madra; an madra\nQ2 | 3 | cat');
   await page.getByRole('button', { name: 'Save answer key' }).click();
-  await expect(keySelect(page).locator('option:checked')).toHaveText('Week 3 test (2 questions, 5 marks)');
+  await expect(keySelect(page).locator('option:checked')).toHaveText(
+    'Week 3 test (2 questions, 5 marks)'
+  );
 });
 
 test('a teacher pastes answers from a spreadsheet', async ({ page, context }) => {
@@ -87,7 +97,9 @@ test('a teacher pastes answers from a spreadsheet', async ({ page, context }) =>
   await page.keyboard.press('ControlOrMeta+V');
 
   await expect(page.getByLabel('Student 2 label')).toHaveValue('CD');
-  await expect(page.getByLabel('AB, 2. Cén lá a bheidh an cluiche ar siúl?')).toHaveValue('Satharn');
+  await expect(page.getByLabel('AB, 2. Cén lá a bheidh an cluiche ar siúl?')).toHaveValue(
+    'Satharn'
+  );
   await expect(page.getByRole('status')).toHaveText('Pasted 2 rows.');
 });
 
@@ -99,7 +111,9 @@ test('a teacher imports answers from a CSV file', async ({ page }) => {
   await page.getByLabel('Import answers from a CSV file (optional)').setInputFiles({
     name: 'forms-export.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from('Student,Q1,Q2,Q3,Q4\nAB,san ospidéal,"Dé Sathairn",rothar,8 a chlog\nCD,sa scoil,,,\n'),
+    buffer: Buffer.from(
+      'Student,Q1,Q2,Q3,Q4\nAB,san ospidéal,"Dé Sathairn",rothar,8 a chlog\nCD,sa scoil,,,\n'
+    ),
   });
 
   await expect(page.getByLabel('Student 1 label')).toHaveValue('AB');
@@ -113,9 +127,12 @@ test('the service works at 320 pixels wide and marks Irish text as Irish', async
   await page.goto('/');
   await expect(keySelect(page)).toContainText('Sample: Cluastuiscint practice test');
 
-  const sidewaysScroll = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const sidewaysScroll = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(await sidewaysScroll()).toBeLessThanOrEqual(0);
-  await expect(page.locator('ol [lang="ga"]', { hasText: 'Cén áit a bhfuil Seán ag obair?' })).toHaveCount(1);
+  await expect(
+    page.locator('ol [lang="ga"]', { hasText: 'Cén áit a bhfuil Seán ag obair?' })
+  ).toHaveCount(1);
   await expectNoAxeViolations(page);
 
   await page.getByRole('button', { name: 'Start entering answers' }).click();

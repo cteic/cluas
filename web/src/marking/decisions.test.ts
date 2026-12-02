@@ -1,4 +1,10 @@
-import { applyDecisions, classAverage, decisionKey, nearMisses, questionOutcomes } from './decisions';
+import {
+  applyDecisions,
+  classAverage,
+  decisionKey,
+  nearMisses,
+  questionOutcomes,
+} from './decisions';
 import type { MarkingResponse } from './types';
 
 const response: MarkingResponse = {
@@ -11,7 +17,13 @@ const response: MarkingResponse = {
       score: 2,
       results: [
         { label: 'Q1', answer: 'madra', verdict: 'CORRECT', marksAwarded: 2, marksAvailable: 2 },
-        { label: 'Q2', answer: 'De Sathairn', verdict: 'NEAR_MISS_FADA', marksAwarded: 0, marksAvailable: 3 },
+        {
+          label: 'Q2',
+          answer: 'De Sathairn',
+          verdict: 'NEAR_MISS_FADA',
+          marksAwarded: 0,
+          marksAvailable: 3,
+        },
       ],
     },
     {
@@ -29,7 +41,12 @@ describe('teacher decisions', () => {
   it('lists only near misses, with any decision already made', () => {
     const list = nearMisses(response, { [decisionKey(0, 1)]: 'reject' });
     expect(list).toEqual([
-      expect.objectContaining({ student: 'S1', question: 'Q2', verdict: 'NEAR_MISS_FADA', decision: 'reject' }),
+      expect.objectContaining({
+        student: 'S1',
+        question: 'Q2',
+        verdict: 'NEAR_MISS_FADA',
+        decision: 'reject',
+      }),
     ]);
   });
 
@@ -64,6 +81,10 @@ describe('questionOutcomes', () => {
   });
 
   it('keeps an undecided near miss pending and not correct', () => {
-    expect(questionOutcomes(applyDecisions(response, {}), {})[1]).toEqual({ label: 'Q2', correct: 0, nearMisses: 1 });
+    expect(questionOutcomes(applyDecisions(response, {}), {})[1]).toEqual({
+      label: 'Q2',
+      correct: 0,
+      nearMisses: 1,
+    });
   });
 });

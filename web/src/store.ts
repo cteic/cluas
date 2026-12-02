@@ -1,4 +1,10 @@
-import { configureStore, createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import {
+  configureStore,
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
+
 import { createKey, fetchKeys, markAnswers, type StudentAnswers } from './api';
 import { applyDecisions, type Decision, type Decisions } from './marking/decisions';
 import { pasteIntoRows } from './marking/table-import';
@@ -18,6 +24,8 @@ export interface CluasState {
   markingStatus: RequestStatus;
   decisions: Decisions;
   error: string | null;
+  /** True once the teacher has moved between steps, so a newly shown step takes focus. */
+  navigated: boolean;
   /** True while a sleeping service is starting up. */
   waking: boolean;
   /** Read out by screen readers through a polite live region. */
@@ -34,16 +42,19 @@ export const initialState: CluasState = {
   markingStatus: 'idle',
   decisions: {},
   error: null,
+  navigated: false,
   waking: false,
   announcement: '',
 };
 
-export const loadKeys = createAsyncThunk('cluas/loadKeys', (_: void, { dispatch }) =>
-  fetchKeys({ onRetry: () => dispatch(serviceWaking()) }),
+export const loadKeys = createAsyncThunk<AnswerKey[]>('cluas/loadKeys', (_arg, { dispatch }) =>
+  fetchKeys({ onRetry: () => dispatch(serviceWaking()) })
 );
 
-export const saveKey = createAsyncThunk('cluas/saveKey', (args: { title: string; questions: Question[] }, { dispatch }) =>
-  createKey(args.title, args.questions, { onRetry: () => dispatch(serviceWaking()) }),
+export const saveKey = createAsyncThunk(
+  'cluas/saveKey',
+  (args: { title: string; questions: Question[] }, { dispatch }) =>
+    createKey(args.title, args.questions, { onRetry: () => dispatch(serviceWaking()) })
 );
 
 export const submitForMarking = createAsyncThunk(
@@ -52,8 +63,8 @@ export const submitForMarking = createAsyncThunk(
     markAnswers(
       args.keyId,
       args.rows.filter((row) => row.answers.some((answer) => answer.trim() !== '')),
-      { onRetry: () => dispatch(serviceWaking()) },
-    ),
+      { onRetry: () => dispatch(serviceWaking()) }
+    )
 );
 
 function emptyRow(index: number, questionCount: number): StudentAnswers {
@@ -78,10 +89,13 @@ const cluasSlice = createSlice({
         return;
       }
       state.error = null;
-      state.rows = Array.from({ length: action.payload.students }, (_, i) => emptyRow(i, key.questions.length));
+      state.rows = Array.from({ length: action.payload.students }, (_, i) =>
+        emptyRow(i, key.questions.length)
+      );
       state.marking = null;
       state.decisions = {};
       state.step = 1;
+      state.navigated = true;
     },
     answerChanged(state, action: PayloadAction<{ row: number; question: number; value: string }>) {
       const row = state.rows[action.payload.row];
@@ -101,26 +115,46 @@ const cluasSlice = createSlice({
         state.rows.push(emptyRow(state.rows.length, key.questions.length));
       }
     },
-    decisionMade(state, action: PayloadAction<{ key: string; decision: Decision; student: string }>) {
+    decisionMade(
+      state,
+      action: PayloadAction<{ key: string; decision: Decision; student: string }>
+    ) {
       state.decisions[action.payload.key] = action.payload.decision;
       const total = state.marking?.totalMarks ?? 0;
       const student = state.marking
-        ? applyDecisions(state.marking, state.decisions).find((item) => item.label === action.payload.student)
+        ? applyDecisions(state.marking, state.decisions).find(
+            (item) => item.label === action.payload.student
+          )
         : undefined;
       const verb = action.payload.decision === 'accept' ? 'Accepted' : 'Rejected';
-      state.announcement = student ? `${verb}. ${student.label} now has ${student.score} out of ${total}.` : verb;
+      state.announcement = student
+        ? `${verb}. ${student.label} now has ${student.score} out of ${total}.`
+        : verb;
     },
-    gridPasted(state, action: PayloadAction<{ start: { row: number; column: number }; cells: string[][] }>) {
+    gridPasted(
+      state,
+      action: PayloadAction<{ start: { row: number; column: number }; cells: string[][] }>
+    ) {
       const key = selectedKey(state);
       if (key) {
-        state.rows = pasteIntoRows(state.rows, key.questions.length, action.payload.start, action.payload.cells);
+        state.rows = pasteIntoRows(
+          state.rows,
+          key.questions.length,
+          action.payload.start,
+          action.payload.cells
+        );
         state.announcement = `Pasted ${action.payload.cells.length} rows.`;
       }
     },
     rowsImported(state, action: PayloadAction<{ cells: string[][]; fileName: string }>) {
       const key = selectedKey(state);
       if (key) {
-        state.rows = pasteIntoRows([], key.questions.length, { row: 0, column: 0 }, action.payload.cells);
+        state.rows = pasteIntoRows(
+          [],
+          key.questions.length,
+          { row: 0, column: 0 },
+          action.payload.cells
+        );
         state.announcement = `Imported ${state.rows.length} students from ${action.payload.fileName}.`;
       }
     },
@@ -132,6 +166,7 @@ const cluasSlice = createSlice({
     },
     stepChanged(state, action: PayloadAction<number>) {
       state.step = action.payload;
+      state.navigated = true;
       state.error = null;
     },
   },
@@ -174,6 +209,7 @@ const cluasSlice = createSlice({
         state.marking = action.payload;
         state.decisions = {};
         state.step = 2;
+        state.navigated = true;
       })
       .addCase(submitForMarking.rejected, (state, action) => {
         state.markingStatus = 'failed';

@@ -2,7 +2,9 @@ import { parseKey } from './parse-key';
 
 describe('parseKey', () => {
   it('reads one question per line with several accepted answers', () => {
-    const { questions, errors } = parseKey('1. Cén áit? | 2 | san ospidéal; ospidéal\n2. Cén lá? | 3 | Dé Sathairn');
+    const { questions, errors } = parseKey(
+      '1. Cén áit? | 2 | san ospidéal; ospidéal\n2. Cén lá? | 3 | Dé Sathairn'
+    );
     expect(errors).toEqual([]);
     expect(questions).toEqual([
       { label: '1. Cén áit?', marks: 2, acceptedAnswers: ['san ospidéal', 'ospidéal'] },

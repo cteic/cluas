@@ -40,7 +40,11 @@ module.exports = (_env, argv) => {
       historyApiFallback: true,
       proxy: [
         { context: ['/api/keys'], target: 'http://localhost:8093', pathRewrite: { '^/api': '' } },
-        { context: ['/api/markings'], target: 'http://localhost:8094', pathRewrite: { '^/api': '' } },
+        {
+          context: ['/api/markings'],
+          target: 'http://localhost:8094',
+          pathRewrite: { '^/api': '' },
+        },
       ],
     },
   };

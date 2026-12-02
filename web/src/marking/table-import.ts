@@ -23,7 +23,7 @@ function parseCsv(text: string): string[][] {
   let quoted = false;
 
   for (let i = 0; i < text.length; i += 1) {
-    const char = text[i];
+    const char = text.charAt(i);
     if (quoted) {
       if (char === '"' && text[i + 1] === '"') {
         cell += '"';
@@ -67,14 +67,17 @@ export function pasteIntoRows(
   rows: StudentAnswers[],
   questionCount: number,
   start: { row: number; column: number },
-  cells: string[][],
+  cells: string[][]
 ): StudentAnswers[] {
   const next = rows.map((row) => ({ label: row.label, answers: [...row.answers] }));
 
   cells.forEach((line, offset) => {
     const rowIndex = start.row + offset;
     while (next.length <= rowIndex) {
-      next.push({ label: `S${next.length + 1}`, answers: Array.from({ length: questionCount }, () => '') });
+      next.push({
+        label: `S${next.length + 1}`,
+        answers: Array.from({ length: questionCount }, () => ''),
+      });
     }
     const target = next[rowIndex];
     if (!target) {
