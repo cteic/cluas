@@ -51,6 +51,38 @@ cd web && npx playwright test
 
 The Playwright run starts both services and the web app itself. To run by hand, start each in its own terminal: `./mvnw -pl keys-service spring-boot:run`, `./mvnw -pl marking-service spring-boot:run`, then `cd web && npm run dev` and open <http://localhost:5181>.
 
+## Deploy (Cloudflare)
+
+Live demo: <https://cluas.pete-9c4.workers.dev>
+
+`deploy/` holds one Cloudflare Worker and two Containers:
+
+```
+Worker (static React build, routes /api/*)
+ ├── /api/keys     → KeysContainer: keys-service image
+ └── /api/markings → MarkingContainer: marking-service image
+                          └── calls http://keys.internal, which the Worker routes to KeysContainer
+```
+
+- Each container runs one instance and sleeps after 15 minutes idle. The first request after a sleep takes about 5 seconds while Spring Boot starts.
+- Containers have no internet access. The marking service reaches the keys service only through the Worker.
+- Keys live in H2 memory, so keys a teacher adds reset when the container sleeps. The sample key reloads on start.
+
+```bash
+cd deploy
+npm install
+npm run deploy      # builds both jars and the web bundle, then wrangler deploy
+```
+
+Docker must be running: Wrangler builds the images locally. `npm run dev` runs the same setup on <http://localhost:8787> with local containers.
+
+Run the end-to-end tests against the live site:
+
+```bash
+cd web
+BASE_URL=https://cluas.pete-9c4.workers.dev npx playwright test
+```
+
 ## Tests
 
 | Layer | Tool | What it covers |
