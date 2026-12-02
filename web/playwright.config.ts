@@ -6,6 +6,8 @@ const deployedUrl = process.env.BASE_URL;
 export default defineConfig({
   testDir: './e2e',
   timeout: deployedUrl ? 120_000 : 30_000,
+  // A sleeping container takes several seconds to start, so allow for it on a deployed copy.
+  expect: { timeout: deployedUrl ? 30_000 : 5_000 },
   use: { baseURL: deployedUrl ?? 'http://localhost:5181', screenshot: 'only-on-failure' },
   projects: [
     {
