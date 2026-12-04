@@ -1,11 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>cteic/foundry"],
+  "extends": [
+    "github>cteic/foundry"
+  ],
   "packageRules": [
     {
       "description": "Spring Boot stays on 2.6: the role this demo targets uses it.",
-      "matchPackageNames": ["org.springframework.boot:spring-boot-starter-parent"],
+      "matchPackageNames": [
+        "org.springframework.boot:spring-boot-starter-parent"
+      ],
       "allowedVersions": "<2.7"
+    },
+    {
+      "description": "The services' parent is this repo's own root pom, which is never published. Skip it so Renovate stops looking it up on Maven Central.",
+      "matchPackageNames": [
+        "ie.cteic.cluas:**"
+      ],
+      "enabled": false
     }
   ]
 }
