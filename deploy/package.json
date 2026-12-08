@@ -1,5 +1,6 @@
 {
   "name": "cluas-deploy",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
