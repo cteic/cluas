@@ -1,5 +1,6 @@
 {
   "name": "cluas-web",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "webpack serve --mode development",

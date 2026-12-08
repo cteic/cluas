@@ -144,3 +144,7 @@ Where each skill in a typical government React role shows up in this repo.
 
 - Photo tally: photograph hand-marked papers and total the margin marks. See `docs/photo-tally.md`.
 - Oral practice: record yourself describing a picture sequence and play it back.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
