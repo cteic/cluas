@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const deployed = Boolean(process.env.BASE_URL);
+const isDeployed = Boolean(process.env.BASE_URL);
 
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
@@ -23,7 +23,7 @@ async function markOneStudent(page: Page) {
 
 test('an unknown address shows the page not found pattern', async ({ page }) => {
   const response = await page.goto('/no-such-page');
-  if (deployed) {
+  if (isDeployed) {
     expect(response?.status()).toBe(404);
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
@@ -90,7 +90,7 @@ test('reduced motion turns the animations off', async ({ page }) => {
 test('the service unavailable page appears when the services do not start, and Try again recovers', async ({
   page,
 }) => {
-  test.skip(deployed, 'Stubs the API, so it runs against local servers only');
+  test.skip(isDeployed, 'Stubs the API, so it runs against local servers only');
   test.setTimeout(60_000);
   await page.route('**/api/keys', (route) => route.fulfill({ status: 503, body: 'starting' }));
   await page.goto('/');

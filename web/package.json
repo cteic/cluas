@@ -31,7 +31,7 @@
     "@babel/preset-env": "8.1.4",
     "@babel/preset-react": "8.0.1",
     "@babel/preset-typescript": "8.0.7",
-    "@cteic/eslint-config": "1.0.1",
+    "@cteic/eslint-config": "3.0.1",
     "@cteic/prettier-config": "1.1.1",
     "@playwright/test": "1.65.1",
     "@testing-library/jest-dom": "8.0.0",

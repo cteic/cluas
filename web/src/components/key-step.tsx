@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   FormField,
   FormFieldError,
@@ -11,118 +10,17 @@ import {
   Paragraph,
   Select,
   SelectItem,
-  TextArea,
 } from '@ogcio/design-system-react';
-import { useRef, useState, type ChangeEvent, type SyntheticEvent } from 'react';
+import { useState, type ChangeEvent } from 'react';
 
 import { useAppDispatch, useAppSelector } from '../hooks';
-import { parseKey } from '../marking/parse-key';
-import { keySelected, saveKey, selectedKey, startEntering } from '../store';
+import type { AnswerKey } from '../marking/types';
+import { keySelected, selectedKey, startEntering } from '../store';
 import { useFocusOnMount } from '../use-focus-on-mount';
 import { Loader } from './loader';
+import { NewKeyForm } from './new-key-form';
 
-const KEY_EXAMPLE = '1. Cén áit a bhfuil Seán ag obair? | 2 | san ospidéal; ospidéal';
 const MAX_STUDENTS = 60;
-
-interface FieldErrors {
-  title?: string;
-  questions: string[];
-}
-
-function NewKeyForm() {
-  const dispatch = useAppDispatch();
-  const [title, setTitle] = useState('');
-  const [text, setText] = useState('');
-  const [errors, setErrors] = useState<FieldErrors>({ questions: [] });
-  const summary = useRef<HTMLDivElement>(null);
-  const hasErrors = errors.title !== undefined || errors.questions.length > 0;
-
-  function handleSave(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const parsed = parseKey(text);
-    const next: FieldErrors = {
-      title: title.trim() === '' ? 'Give the key a title' : undefined,
-      questions: parsed.errors,
-    };
-    setErrors(next);
-    if (next.title === undefined && next.questions.length === 0) {
-      void dispatch(saveKey({ title: title.trim(), questions: parsed.questions }));
-      setTitle('');
-      setText('');
-      return;
-    }
-    // Wait for the summary to render, then move focus to it, as the design system's error pattern does.
-    requestAnimationFrame(() => summary.current?.focus());
-  }
-
-  return (
-    <form
-      noValidate
-      onSubmit={handleSave}
-      aria-labelledby="new-key-heading"
-      className="cluas-panel"
-    >
-      <Heading as="h2" size="md" id="new-key-heading">
-        Add a new answer key
-      </Heading>
-      <Paragraph>Type a key once and reuse it with every class that sits the test.</Paragraph>
-
-      {hasErrors ? (
-        <div ref={summary} tabIndex={-1} className="cluas-error-summary">
-          <Alert variant="danger" title="There is a problem with the answer key">
-            <ul>
-              {errors.title ? (
-                <li>
-                  <a href="#key-title">{errors.title}</a>
-                </li>
-              ) : null}
-              {errors.questions.map((message) => (
-                <li key={message}>
-                  <a href="#key-text">{message}</a>
-                </li>
-              ))}
-            </ul>
-          </Alert>
-        </div>
-      ) : null}
-
-      <FormField>
-        <FormFieldLabel htmlFor="key-title" text="Title" />
-        {errors.title ? <FormFieldError text={errors.title} /> : null}
-        <InputText
-          id="key-title"
-          value={title}
-          aria-invalid={errors.title ? true : undefined}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => {
-            setTitle(event.target.value);
-          }}
-        />
-      </FormField>
-      <FormField>
-        <FormFieldLabel htmlFor="key-text" text="Questions" />
-        <FormFieldHint text="One question per line: label | marks | accepted answers, separated by semicolons." />
-        <p className="cluas-example">
-          For example: <code lang="ga">{KEY_EXAMPLE}</code>
-        </p>
-        {errors.questions.length > 0 ? <FormFieldError text={errors.questions.join('. ')} /> : null}
-        <TextArea
-          id="key-text"
-          rows={6}
-          lang="ga"
-          spellCheck={false}
-          value={text}
-          aria-invalid={errors.questions.length > 0 ? true : undefined}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-            setText(event.target.value);
-          }}
-        />
-      </FormField>
-      <Button type="submit" variant="secondary">
-        Save answer key
-      </Button>
-    </form>
-  );
-}
 
 function HowItWorks() {
   return (
@@ -150,18 +48,73 @@ function HowItWorks() {
   );
 }
 
-interface KeyStepProps {
-  focusOnMount: boolean;
-}
-
-export function KeyStep({ focusOnMount }: KeyStepProps) {
+function KeyPicker() {
   const dispatch = useAppDispatch();
   const keys = useAppSelector((state) => state.cluas.keys);
   const keysStatus = useAppSelector((state) => state.cluas.keysStatus);
   const key = useAppSelector((state) => selectedKey(state.cluas));
+  const isLoading = keysStatus === 'loading' && keys.length === 0;
+
+  return (
+    <>
+      {isLoading ? <Loader message="Loading answer keys" /> : null}
+
+      <FormField>
+        <FormFieldLabel htmlFor="key-select" text="Answer key" />
+        {/* The native select suits screen readers better than SelectNext's custom widget. */}
+        {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
+        <Select
+          id="key-select"
+          value={key ? String(key.id) : ''}
+          disabled={isLoading}
+          onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+            dispatch(keySelected(Number(event.target.value)))
+          }
+        >
+          {keys.length === 0 ? <SelectItem value="">Loading answer keys</SelectItem> : null}
+          {keys.map((item) => (
+            <SelectItem key={item.id} value={String(item.id)}>
+              {item.title} ({item.questions.length} questions, {item.totalMarks} marks)
+            </SelectItem>
+          ))}
+        </Select>
+      </FormField>
+    </>
+  );
+}
+
+interface KeyPreviewProps {
+  answerKey: AnswerKey;
+}
+
+function KeyPreview({ answerKey }: KeyPreviewProps) {
+  return (
+    <div className="cluas-key-preview">
+      <p className="cluas-key-preview-title">
+        {answerKey.questions.length} questions, {answerKey.totalMarks} marks
+      </p>
+      <ol>
+        {answerKey.questions.map((question) => (
+          <li key={question.label}>
+            <span lang="ga">{question.label}</span>{' '}
+            <span className="cluas-muted">
+              ({question.marks} {question.marks === 1 ? 'mark' : 'marks'})
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+interface StartEnteringProps {
+  canStart: boolean;
+}
+
+function StartEntering({ canStart }: StartEnteringProps) {
+  const dispatch = useAppDispatch();
   const [students, setStudents] = useState('5');
   const [studentsError, setStudentsError] = useState<string | null>(null);
-  const heading = useFocusOnMount<HTMLHeadingElement>(focusOnMount);
 
   function handleStart() {
     const count = Number(students);
@@ -174,6 +127,39 @@ export function KeyStep({ focusOnMount }: KeyStepProps) {
   }
 
   return (
+    <>
+      <FormField>
+        <FormFieldLabel htmlFor="student-count" text="Number of students" />
+        <FormFieldHint text="You can add more students on the next step." />
+        {studentsError ? <FormFieldError text={studentsError} /> : null}
+        <InputText
+          id="student-count"
+          inputMode="numeric"
+          autoComplete="off"
+          className="cluas-input-short"
+          value={students}
+          aria-invalid={studentsError ? true : undefined}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            setStudents(event.target.value);
+          }}
+        />
+      </FormField>
+      <Button disabled={!canStart} onClick={handleStart}>
+        Start entering answers
+      </Button>
+    </>
+  );
+}
+
+interface KeyStepProps {
+  focusOnMount: boolean;
+}
+
+export function KeyStep({ focusOnMount }: KeyStepProps) {
+  const key = useAppSelector((state) => selectedKey(state.cluas));
+  const heading = useFocusOnMount<HTMLHeadingElement>(focusOnMount);
+
+  return (
     <div className="cluas-columns">
       <section aria-labelledby="key-heading" className="cluas-column-main cluas-reveal">
         <div className="cluas-panel">
@@ -181,69 +167,9 @@ export function KeyStep({ focusOnMount }: KeyStepProps) {
             Choose an answer key
           </h2>
           <Paragraph>Pick a saved key, or add a new one below.</Paragraph>
-
-          {keysStatus === 'loading' && keys.length === 0 ? (
-            <Loader message="Loading answer keys" />
-          ) : null}
-
-          <FormField>
-            <FormFieldLabel htmlFor="key-select" text="Answer key" />
-            {/* The native select suits screen readers better than SelectNext's custom widget. */}
-            {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
-            <Select
-              id="key-select"
-              value={key ? String(key.id) : ''}
-              disabled={keysStatus === 'loading' && keys.length === 0}
-              onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                dispatch(keySelected(Number(event.target.value)))
-              }
-            >
-              {keys.length === 0 ? <SelectItem value="">Loading answer keys</SelectItem> : null}
-              {keys.map((item) => (
-                <SelectItem key={item.id} value={String(item.id)}>
-                  {item.title} ({item.questions.length} questions, {item.totalMarks} marks)
-                </SelectItem>
-              ))}
-            </Select>
-          </FormField>
-
-          {key ? (
-            <div className="cluas-key-preview">
-              <p className="cluas-key-preview-title">
-                {key.questions.length} questions, {key.totalMarks} marks
-              </p>
-              <ol>
-                {key.questions.map((question) => (
-                  <li key={question.label}>
-                    <span lang="ga">{question.label}</span>{' '}
-                    <span className="cluas-muted">
-                      ({question.marks} {question.marks === 1 ? 'mark' : 'marks'})
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : null}
-
-          <FormField>
-            <FormFieldLabel htmlFor="student-count" text="Number of students" />
-            <FormFieldHint text="You can add more students on the next step." />
-            {studentsError ? <FormFieldError text={studentsError} /> : null}
-            <InputText
-              id="student-count"
-              inputMode="numeric"
-              autoComplete="off"
-              className="cluas-input-short"
-              value={students}
-              aria-invalid={studentsError ? true : undefined}
-              onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                setStudents(event.target.value);
-              }}
-            />
-          </FormField>
-          <Button disabled={!key} onClick={handleStart}>
-            Start entering answers
-          </Button>
+          <KeyPicker />
+          {key ? <KeyPreview answerKey={key} /> : null}
+          <StartEntering canStart={key !== undefined} />
         </div>
 
         <NewKeyForm />
