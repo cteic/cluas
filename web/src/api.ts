@@ -31,14 +31,14 @@ export async function fetchWithRetry(
   { onRetry, delayMs = RETRY_DELAY_MS }: RetryOptions = {}
 ): Promise<Response> {
   for (let attempt = 1; ; attempt += 1) {
-    const last = attempt === MAX_ATTEMPTS;
+    const isLastAttempt = attempt === MAX_ATTEMPTS;
     try {
       const response = await fetch(input, init);
-      if (!RETRY_STATUSES.has(response.status) || last) {
+      if (!RETRY_STATUSES.has(response.status) || isLastAttempt) {
         return response;
       }
     } catch (error) {
-      if (last) {
+      if (isLastAttempt) {
         throw error;
       }
     }

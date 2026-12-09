@@ -14,24 +14,24 @@ function MarkingService() {
   const dispatch = useAppDispatch();
   const step = useAppSelector((state) => state.cluas.step);
   const error = useAppSelector((state) => state.cluas.error);
-  const waking = useAppSelector((state) => state.cluas.waking);
-  const unavailable = useAppSelector(
+  const isWaking = useAppSelector((state) => state.cluas.waking);
+  const isUnavailable = useAppSelector(
     (state) => state.cluas.keysStatus === 'failed' && state.cluas.keys.length === 0
   );
   // False until the teacher changes step, so the first step does not take focus on page load.
-  const navigated = useAppSelector((state) => state.cluas.navigated);
+  const hasNavigated = useAppSelector((state) => state.cluas.navigated);
 
   useEffect(() => {
     void dispatch(loadKeys());
   }, [dispatch]);
 
   useEffect(() => {
-    if (!unavailable) {
+    if (!isUnavailable) {
       document.title = `${STEPS[step] ?? 'Mark aural papers'}: Cluas`;
     }
-  }, [step, unavailable]);
+  }, [step, isUnavailable]);
 
-  if (unavailable) {
+  if (isUnavailable) {
     return <ServiceUnavailable onRetry={() => void dispatch(loadKeys())} />;
   }
 
@@ -53,7 +53,9 @@ function MarkingService() {
         ))}
       </ProgressStepper>
 
-      {waking ? <Loader message="Starting the marking service. This takes a few seconds." /> : null}
+      {isWaking ? (
+        <Loader message="Starting the marking service. This takes a few seconds." />
+      ) : null}
 
       {error ? (
         <Alert variant="danger" title="There is a problem">
@@ -61,9 +63,9 @@ function MarkingService() {
         </Alert>
       ) : null}
 
-      {step === 0 ? <KeyStep focusOnMount={navigated} /> : null}
-      {step === 1 ? <AnswersStep focusOnMount={navigated} /> : null}
-      {step === 2 ? <ResultsStep focusOnMount={navigated} /> : null}
+      {step === 0 ? <KeyStep focusOnMount={hasNavigated} /> : null}
+      {step === 1 ? <AnswersStep focusOnMount={hasNavigated} /> : null}
+      {step === 2 ? <ResultsStep focusOnMount={hasNavigated} /> : null}
     </>
   );
 }
@@ -79,11 +81,11 @@ function Announcer() {
 
 export function App() {
   // The Worker serves this page for every unknown address, with a 404 status.
-  const home = window.location.pathname === '/';
+  const isHome = window.location.pathname === '/';
   return (
     <Layout>
       <Announcer />
-      {home ? <MarkingService /> : <NotFound />}
+      {isHome ? <MarkingService /> : <NotFound />}
     </Layout>
   );
 }

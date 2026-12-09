@@ -137,24 +137,17 @@ const cluasSlice = createSlice({
     ) {
       const key = selectedKey(state);
       if (key) {
-        state.rows = pasteIntoRows(
-          state.rows,
-          key.questions.length,
-          action.payload.start,
-          action.payload.cells
-        );
+        state.rows = pasteIntoRows(state.rows, key.questions.length, action.payload);
         state.announcement = `Pasted ${action.payload.cells.length} rows.`;
       }
     },
     rowsImported(state, action: PayloadAction<{ cells: string[][]; fileName: string }>) {
       const key = selectedKey(state);
       if (key) {
-        state.rows = pasteIntoRows(
-          [],
-          key.questions.length,
-          { row: 0, column: 0 },
-          action.payload.cells
-        );
+        state.rows = pasteIntoRows([], key.questions.length, {
+          start: { row: 0, column: 0 },
+          cells: action.payload.cells,
+        });
         state.announcement = `Imported ${state.rows.length} students from ${action.payload.fileName}.`;
       }
     },

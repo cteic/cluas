@@ -48,19 +48,22 @@ describe('withoutHeaderRow', () => {
 
 describe('pasteIntoRows', () => {
   it('fills answers from the cell where the paste started', () => {
-    const result = pasteIntoRows(emptyRows(2, 3), 3, { row: 0, column: 2 }, [
-      ['Satharn', 'rothar'],
-      ['Domhnach'],
-    ]);
+    const result = pasteIntoRows(emptyRows(2, 3), 3, {
+      start: { row: 0, column: 2 },
+      cells: [['Satharn', 'rothar'], ['Domhnach']],
+    });
     expect(result[0]?.answers).toEqual(['', 'Satharn', 'rothar']);
     expect(result[1]?.answers).toEqual(['', 'Domhnach', '']);
   });
 
   it('sets student labels from the first column and adds rows as needed', () => {
-    const result = pasteIntoRows(emptyRows(1, 2), 2, { row: 0, column: 0 }, [
-      ['AB', 'x', 'y'],
-      ['CD', 'z', 'w'],
-    ]);
+    const result = pasteIntoRows(emptyRows(1, 2), 2, {
+      start: { row: 0, column: 0 },
+      cells: [
+        ['AB', 'x', 'y'],
+        ['CD', 'z', 'w'],
+      ],
+    });
     expect(result).toEqual([
       { label: 'AB', answers: ['x', 'y'] },
       { label: 'CD', answers: ['z', 'w'] },
@@ -68,13 +71,16 @@ describe('pasteIntoRows', () => {
   });
 
   it('ignores cells beyond the last question and keeps a label when its cell is empty', () => {
-    const result = pasteIntoRows(emptyRows(1, 1), 1, { row: 0, column: 0 }, [['', 'a', 'extra']]);
+    const result = pasteIntoRows(emptyRows(1, 1), 1, {
+      start: { row: 0, column: 0 },
+      cells: [['', 'a', 'extra']],
+    });
     expect(result).toEqual([{ label: 'S1', answers: ['a'] }]);
   });
 
   it('does not change the rows it was given', () => {
     const rows = emptyRows(1, 1);
-    pasteIntoRows(rows, 1, { row: 0, column: 1 }, [['a']]);
+    pasteIntoRows(rows, 1, { start: { row: 0, column: 1 }, cells: [['a']] });
     expect(rows[0]?.answers).toEqual(['']);
   });
 });

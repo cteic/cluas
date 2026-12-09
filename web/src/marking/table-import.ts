@@ -20,21 +20,21 @@ function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';
-  let quoted = false;
+  let isQuoted = false;
 
   for (let i = 0; i < text.length; i += 1) {
     const char = text.charAt(i);
-    if (quoted) {
+    if (isQuoted) {
       if (char === '"' && text[i + 1] === '"') {
         cell += '"';
         i += 1;
       } else if (char === '"') {
-        quoted = false;
+        isQuoted = false;
       } else {
         cell += char;
       }
     } else if (char === '"') {
-      quoted = true;
+      isQuoted = true;
     } else if (char === ',') {
       row.push(cell.trim());
       cell = '';
@@ -63,11 +63,15 @@ export function withoutHeaderRow(rows: string[][]): string[][] {
  * Column 0 is the student label; columns 1 onwards are the answers.
  * Rows are added as needed. Cells beyond the last question are ignored.
  */
+export interface GridPaste {
+  start: { row: number; column: number };
+  cells: string[][];
+}
+
 export function pasteIntoRows(
   rows: StudentAnswers[],
   questionCount: number,
-  start: { row: number; column: number },
-  cells: string[][]
+  { start, cells }: GridPaste
 ): StudentAnswers[] {
   const next = rows.map((row) => ({ label: row.label, answers: [...row.answers] }));
 
