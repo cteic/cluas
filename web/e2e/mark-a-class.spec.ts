@@ -51,7 +51,8 @@ test('a teacher marks a class and accepts a fada near miss', async ({ page }) =>
   const accept = page.getByRole('button', { name: /^Accept De Sathairn for S1/ });
   await accept.click();
   await expect(accept).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('status')).toHaveText('Accepted. S1 now has 10 out of 10.');
+  const announcement = page.getByRole('status').filter({ hasText: /^Accepted\./ });
+  await expect(announcement).toHaveText('Accepted. S1 now has 10 out of 10.');
   await expect(grid.getByRole('row', { name: /S1/ })).toContainText('10');
   await expect(q2).toContainText('1 of 2');
   await expect(q2).toContainText('OK');
